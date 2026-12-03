@@ -26,8 +26,8 @@ This repository is organized for readers who want to reproduce a three-stage MHC
   <img src="docs/architecture-light.svg" alt="Architecture: iedb_dataset.csv is split 80/10/10 with seed 42 into a sequence branch (ESM-2 650M, gated co-attention, attention pooling) and a structure branch (RCSB templates, template threading to graphs, GATv2 GNN over four templates); extract_predictions.py collects both predictions and train_ensemble.py fits Ridge and MLP stacks, reporting held-out test metrics" width="100%">
 </picture>
 
-- **Data.** [iedb_dataset.csv](iedb_dataset.csv) holds 85,628 IEDB MHC-peptide pairs with affinities in nM, converted to pIC50. Both branches use the same 80/10/10 train/validation/test split with seed 42.
-- **Sequence branch** ([sequence/train_finetune.py](sequence/train_finetune.py)). ESM-2 650M (`facebook/esm2_t33_650M_UR50D`) encodes the MHC and the peptide; a gated co-attention layer, warm-started at 0.1, lets each attend to the other; attention pooling feeds a regression head.
+- **Data.** [iedb_dataset.csv](iedb_dataset.csv) holds 85,628 IEDB MHC-peptide pairs with affinities in nM, converted to pIC50. The reported results use a homology-based 80/10/10 train/validation/test split, so sequence-similar complexes never land on both sides of the split; both branches share it. (The committed scripts still default to a random split with seed 42; see below.)
+- **Sequence branch** ([sequence/train_finetune.py](sequence/train_finetune.py)). ESM-2 650M (`facebook/esm2_t33_650M_UR50D`), fine-tuned with LoRA (PEFT) for the reported results, encodes the MHC and the peptide; a gated co-attention layer, warm-started at 0.1, lets each attend to the other; attention pooling feeds a regression head.
 - **Structure branch** ([structure/](structure)). Sequences are threaded onto four RCSB MHC templates (1HHI, 1A1M, 3VCL, 1XR8) to build graphs with physics features; a GATv2 network embeds each template graph and multi-head attention fuses the four.
 - **Fusion.** [extract_predictions.py](extract_predictions.py) runs both trained models and writes `ensemble_meta_data.csv`; [train_ensemble.py](train_ensemble.py) fits a Ridge stack and an MLP stack on the validation split only and reports RMSE, R², PCC and SCC on the held-out test split, as mean ± SD over three meta seeds.
 
@@ -119,7 +119,7 @@ What is not in this repository:
 
 * No trained checkpoints and no saved result file: checkpoints, reports and ensemble CSVs are git-ignored, so the 0.859 figure is not recorded in a committed file.
 * Structure assets (generated graphs, ColabFold outputs under the ignored `localcolabfold/` and `structure/data/generated_pdbs`) are on lab storage, as noted above. `extract_predictions.py` reads an optional `mean_plddt` column that `iedb_dataset.csv` does not contain, so it falls back to 0.
-* The code here fine-tunes ESM-2 fully (`freeze_esm: false`), not through LoRA/PEFT. It builds structure graphs by template threading and splits at random with seed 42. The LoRA setup, the ColabFold structure extension and the homology-based split are not part of the committed code.
+* This is an earlier snapshot of the code. The reported 0.859 comes from the final setup: ESM-2 fine-tuned with LoRA (PEFT), structures from the ColabFold extension, and the homology-based split. The committed scripts still fine-tune ESM-2 fully (`freeze_esm: false`), thread sequences onto RCSB templates and split at random with seed 42. The final LoRA and homology-split code will be added here.
 
 ### Notes for reproducibility
 
@@ -155,7 +155,7 @@ Generated files are intentionally excluded from version control via [.gitignore]
 
 ## Results
 
-The chart at the top of this page compares test-set PCC: 0.859 for this pipeline against 0.847 for the strongest published model retrained on the same data and split. Both models were trained on the same IEDB dataset and the same split. The work is submitted to ICLR 2027 (final-year project, graded A, supervised by Prof. Jagath C. Rajapakse).
+The chart at the top of this page compares test-set PCC: 0.859 for this pipeline against 0.847 for the strongest published model retrained on the same data and split. Both models were trained on the same IEDB dataset and the same homology-based split. The work is submitted to ICLR 2027 (final-year project, graded A, supervised by Prof. Jagath C. Rajapakse).
 
 ### Visualization scripts
 
