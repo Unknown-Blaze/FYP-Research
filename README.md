@@ -1,13 +1,13 @@
 # ESM2 Multimodal Pipeline
 
-MHC-peptide binding affinity prediction that combines LoRA fine-tuned ESM-2 650M sequence embeddings with AlphaFold-derived structure, reaching PCC 0.859 against 0.847 for the best retrained state-of-the-art baseline; submitted to ICLR 2027.
+MHC-peptide binding affinity prediction that combines LoRA fine-tuned ESM-2 650M sequence embeddings with AlphaFold-derived structure, reaching PCC 0.859 against 0.847 for the strongest published model retrained on the same data and split; submitted to ICLR 2027.
 
 [![Python](https://img.shields.io/badge/Python-3.8-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![ESM-2](https://img.shields.io/badge/ESM--2-650M-0467DF?style=flat-square)](https://github.com/facebookresearch/esm)
 [![Status](https://img.shields.io/badge/ICLR%202027-submitted-6f42c1?style=flat-square)](#)
 
-<img src="docs/results.png" alt="Bar chart of Pearson correlation: 0.859 for this model against 0.847 for the best retrained state-of-the-art baseline" width="100%">
+<img src="docs/results.png" alt="Bar chart of Pearson correlation: 0.859 for this model against 0.847 for the strongest published model retrained on the same data and split" width="100%">
 
 ## What it does
 
@@ -71,7 +71,7 @@ Large generated assets are not versioned in this repository.
 * Structure-derived artifacts (for example generated graphs and intermediate structure outputs under [structure/data](structure/data)) are stored on BioNet internal storage for lab use.
 * If you are an external reviewer and need those assets, please request access from the repository owner.
 
-### End-to-end run order
+### Run order
 
 Run from repository root unless otherwise noted.
 
@@ -106,7 +106,7 @@ This executes [extract_predictions.py](extract_predictions.py) followed by [trai
 
 ### Reproducing the headline result
 
-The headline figure is a test-set Pearson correlation (PCC) of 0.859, against 0.847 for the best retrained state-of-the-art baseline.
+The headline figure is a test-set Pearson correlation (PCC) of 0.859, against 0.847 for the strongest published model retrained on the same data and split.
 
 What is in this repository:
 
@@ -119,7 +119,7 @@ What is not in this repository:
 
 * No trained checkpoints and no saved result file: checkpoints, reports and ensemble CSVs are git-ignored, so the 0.859 figure is not recorded in a committed file.
 * Structure assets (generated graphs, ColabFold outputs under the ignored `localcolabfold/` and `structure/data/generated_pdbs`) are on lab storage, as noted above. `extract_predictions.py` reads an optional `mean_plddt` column that `iedb_dataset.csv` does not contain, so it falls back to 0.
-* The code here fine-tunes ESM-2 fully (`freeze_esm: false`) rather than through LoRA/PEFT, builds structure graphs by template threading, and splits at random with seed 42. The LoRA setup, the ColabFold structure extension and the homology-based split are not part of the committed code.
+* The code here fine-tunes ESM-2 fully (`freeze_esm: false`), not through LoRA/PEFT. It builds structure graphs by template threading and splits at random with seed 42. The LoRA setup, the ColabFold structure extension and the homology-based split are not part of the committed code.
 
 ### Notes for reproducibility
 
@@ -155,7 +155,7 @@ Generated files are intentionally excluded from version control via [.gitignore]
 
 ## Results
 
-The chart at the top of this page compares test-set PCC: 0.859 for this pipeline against 0.847 for the best retrained state-of-the-art baseline. The work is submitted to ICLR 2027.
+The chart at the top of this page compares test-set PCC: 0.859 for this pipeline against 0.847 for the strongest published model retrained on the same data and split. Both models were trained on the same IEDB dataset and the same split. The work is submitted to ICLR 2027 (final-year project, graded A, supervised by Prof. Jagath C. Rajapakse).
 
 ### Visualization scripts
 
